@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Learning Platform</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin:0; 
+    padding:0; 
+    background:#f0f4f8;
+  }
+
+  header {
+    background:#1f2937; 
+    color:#fff; 
+    padding:20px; 
+    text-align:center; 
+    font-size:24px;
+  }
+
+  nav {
+    display:flex; 
+    justify-content:center; 
+    background:#374151;
+  }
+
+  nav button {
+    background:none;
+    border:none;
+    color:#fff;
+    padding:12px 25px;
+    margin:0 5px;
+    cursor:pointer;
+    font-size:16px;
+    border-radius:5px;
+    transition: all 0.3s ease;
+  }
+
+  nav button:hover {
+    background: linear-gradient(45deg,#f97316,#facc15);
+    color:#1f2937;
+    transform: scale(1.1);
+  }
+
+  .container {
+    max-width:900px;
+    margin:20px auto;
+    background:#fff;
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 0 15px rgba(0,0,0,0.1);
+  }
+
+  .hidden { display:none; }
+
+  input {
+    padding:10px;
+    width:90%;
+    margin-bottom:10px;
+    border-radius:5px;
+    border:1px solid #ccc;
+  }
+
+  button.primary {
+    background:#3b82f6; 
+    color:#fff; 
+    padding:10px 20px; 
+    border:none; 
+    border-radius:5px; 
+    cursor:pointer; 
+    transition:all 0.3s ease;
+  }
+
+  button.primary:hover {
+    background:#60a5fa;
+    transform:scale(1.05);
+  }
+
+  .course {
+    padding:15px;
+    margin:10px 0;
+    background:linear-gradient(90deg,#fef3c7,#fde68a);
+    border-left:6px solid #f59e0b;
+    border-radius:8px;
+    cursor:pointer;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .course:hover {
+    background:linear-gradient(90deg,#fbbf24,#f97316);
+    color:#fff;
+    transform:scale(1.03);
+  }
+
+  .progress-bar {
+    height: 15px; 
+    width: 100%; 
+    background:#e5e7eb; 
+    border-radius:8px; 
+    overflow:hidden; 
+    margin-top:5px;
+  }
+
+  .progress-bar-fill {
+    height:100%; 
+    width:0%; 
+    background:#10b981; 
+    transition: width 0.4s ease;
+  }
+
+  #player {
+    width:100%; 
+    height:400px; 
+    margin-top:15px; 
+    border-radius:10px; 
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+  }
+
+  .question {
+    font-weight:bold; 
+    margin-bottom:8px; 
+    font-size:18px;
+  }
+
+  .answers button {
+    display:block;
+    margin:6px 0;
+    padding:12px;
+    width:100%;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:16px;
+    transition: all 0.3s ease;
+  }
+
+  .answers button:hover {
+    background:linear-gradient(90deg,#3b82f6,#60a5fa);
+    color:#fff;
+    transform:scale(1.05);
+  }
+</style>
+</head>
+<body>
+
+<header>E-Learning Platform</header>
+
+<nav>
+  <button onclick="showSection('loginSection')">Login</button>
+  <button onclick="showSection('signupSection')">Sign Up</button>
+  <button onclick="showSection('coursesSection')">Courses</button>
+  <button onclick="showSection('quizSection')">Quiz</button>
+  <button onclick="logout()">Logout</button>
+</nav>
+
+<div class="container">
+
+  <!-- LOGIN -->
+  <section id="loginSection">
+    <h2>Login</h2>
+    <input type="text" id="loginUsername" placeholder="Username"><br>
+    <input type="password" id="loginPassword" placeholder="Password"><br>
+    <button class="primary" onclick="login()">Login</button>
+  </section>
+
+  <!-- SIGNUP -->
+  <section id="signupSection" class="hidden">
+    <h2>Sign Up</h2>
+    <input type="text" id="signupUsername" placeholder="Username"><br>
+    <input type="password" id="signupPassword" placeholder="Password"><br>
+    <button class="primary" onclick="signup()">Sign Up</button>
+  </section>
+
+  <!-- COURSES -->
+  <section id="coursesSection" class="hidden">
+    <h2>Courses</h2>
+    <div class="course" data-video="3JluqTojuME" data-id="html">HTML & CSS Fundamentals
+      <div class="progress-bar"><div class="progress-bar-fill" id="progress-html"></div></div>
+    </div>
+    <div class="course" data-video="W6NZfCO5SIk" data-id="js">JavaScript for Beginners
+      <div class="progress-bar"><div class="progress-bar-fill" id="progress-js"></div></div>
+    </div>
+    <div class="course" data-video="bMknfKXIFA8" data-id="react">React Front-End Framework
+      <div class="progress-bar"><div class="progress-bar-fill" id="progress-react"></div></div>
+    </div>
+    <div class="course" data-video="TlB_eWDSMt4" data-id="node">Node.js Backend Basics
+      <div class="progress-bar"><div class="progress-bar-fill" id="progress-node"></div></div>
+    </div>
+    <div id="player"></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quizSection" class="hidden">
+    <h2>Quiz</h2>
+    <div id="quizContainer"></div>
+    <p id="scoreDisplay"></p>
+    <div class="progress-bar"><div class="progress-bar-fill" id="progress-quiz"></div></div>
+  </section>
+
+</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+let currentUser = null;
+let player, playerReady=false, pendingVideoId='';
+let currentQuestion=0, score=0;
+
+// 30 Quiz Questions
+const quizQuestions = [
+  {q:"What does HTML stand for?", options:["Hyper Text Markup Language","High Tech Modern Language"], answer:0},
+  {q:"What does CSS stand for?", options:["Cascading Style Sheets","Computer Style Sheets"], answer:0},
+  {q:"Which tag is used for JavaScript?", options:["<js>","<script>"], answer:1},
+  {q:"Which HTML tag is for paragraph?", options:["<p>","<para>"], answer:0},
+  {q:"CSS property to change text color?", options:["color","text-color"], answer:0},
+  {q:"HTML heading tags range?", options:["<h1> to <h6>","<header>"], answer:0},
+  {q:"Declare variable in JS?", options:["var","variable"], answer:0},
+  {q:"HTML attribute for inline style?", options:["style","class"], answer:0},
+  {q:"CSS background color property?", options:["background-color","bgcolor"], answer:0},
+  {q:"HTML tag for image?", options:["<img>","<image>"], answer:0},
+  {q:"JS console output method?", options:["console.log()","print()"], answer:0},
+  {q:"HTML element for hyperlink?", options:["<a>","<link>"], answer:0},
+  {q:"CSS unit relative to root font-size?", options:["em","rem"], answer:1},
+  {q:"HTML list elements?", options:["<ul>/<ol>","<list>"], answer:0},
+  {q:"JS strict equality operator?", options:["==","==="], answer:1},
+  {q:"CSS padding property?", options:["padding","margin"], answer:0},
+  {q:"CSS margin property?", options:["margin","padding"], answer:0},
+  {q:"Semantic HTML nav element?", options:["<nav>","<navigation>"], answer:0},
+  {q:"HTML table row tag?", options:["<tr>","<td>"], answer:0},
+  {q:"JS method to add element to array?", options:["push()","append()"], answer:0},
+  {q:"JS method to remove last array element?", options:["pop()","remove()"], answer:0},
+  {q:"HTML open link in new tab?", options:["target='_blank'","new-tab"], answer:0},
+  {q:"CSS bold text?", options:["font-weight","text-style"], answer:0},
+  {q:"JS keyword for constant?", options:["const","var"], answer:0},
+  {q:"HTML blockquote tag?", options:["<blockquote>","<quote>"], answer:0},
+  {q:"HTML5 main content element?", options:["<main>","<content>"], answer:0},
+  {q:"CSS text alignment property?", options:["text-align","align-text"], answer:0},
+  {q:"JS convert string to int?", options:["parseInt()","int()"], answer:0},
+  {q:"HTML form element?", options:["<form>","<input>"], answer:0},
+  {q:"CSS font size property?", options:["font-size","text-size"], answer:0}
+];
+
+// Show section only if logged in
+function showSection(id){
+  if(!currentUser && id!=='loginSection' && id!=='signupSection'){
+    alert('Please login first!');
+    showSection('loginSection');
+    return;
+  }
+  document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  if(id==='quizSection') startQuiz();
+  updateCourseProgress();
+}
+
+// Signup/Login
+function signup(){
+  const u=document.getElementById('signupUsername').value;
+  const p=document.getElementById('signupPassword').value;
+  if(u && p){
+    localStorage.setItem(u,p);
+    alert('Sign Up Successful!');
+    showSection('loginSection');
+  } else alert('Fill all fields!');
+}
+
+function login(){
+  const u=document.getElementById('loginUsername').value;
+  const p=document.getElementById('loginPassword').value;
+  if(localStorage.getItem(u)===p){
+    currentUser=u;
+    alert('Login Successful!');
+    showSection('coursesSection');
+  } else alert('Invalid credentials');
+}
+
+// Logout
+function logout(){
+  if(currentUser){
+    currentUser = null;
+    alert('Logged out successfully!');
+    showSection('loginSection');
+  } else {
+    alert('No user is logged in.');
+  }
+}
+
+// YouTube API
+function onYouTubeIframeAPIReady(){
+  player=new YT.Player('player',{
+    height:'400', width:'100%', videoId:'',
+    events:{
+      'onReady':()=>{playerReady=true; if(pendingVideoId){player.loadVideoById(pendingVideoId); pendingVideoId='';}}
+    }
+  });
+}
+
+// Course Video & Progress
+document.querySelectorAll('.course').forEach(c=>{
+  c.addEventListener('click',()=>{
+    if(!currentUser){ alert('Login first!'); showSection('loginSection'); return; }
+    const videoId=c.dataset.video;
+    const courseId=c.dataset.id;
+    if(playerReady) player.loadVideoById(videoId); else pendingVideoId=videoId;
+
+    const interval = setInterval(()=>{
+      if(player.getPlayerState()===YT.PlayerState.PLAYING){
+        let percent=Math.floor(player.getCurrentTime()/player.getDuration()*100);
+        localStorage.setItem(currentUser+'_'+courseId, percent);
+        document.getElementById('progress-'+courseId).style.width = percent+'%';
+      }
+      if(player.getPlayerState()===YT.PlayerState.ENDED) clearInterval(interval);
+    },5000);
+  });
+});
+
+// Quiz
+function startQuiz(){
+  currentQuestion=0; score=0;
+  loadQuestion();
+  updateQuizProgress();
+}
+
+function loadQuestion(){
+  const container=document.getElementById('quizContainer'); container.innerHTML='';
+  if(currentQuestion>=quizQuestions.length){
+    container.innerHTML=`<h3>Quiz Finished! Score: ${score}/${quizQuestions.length}</h3>`;
+    localStorage.setItem(currentUser+'_quiz', Math.floor(score/quizQuestions.length*100));
+    document.getElementById('progress-quiz').style.width = localStorage.getItem(currentUser+'_quiz')+'%';
+    return;
+  }
+  const q=quizQuestions[currentQuestion];
+  const questionEl=document.createElement('div'); questionEl.className='question'; questionEl.textContent=q.q;
+  container.appendChild(questionEl);
+  const answersDiv=document.createElement('div'); answersDiv.className='answers';
+  q.options.forEach((opt,i)=>{
+    const btn=document.createElement('button'); 
+    btn.textContent=opt; 
+    btn.onclick=()=>{ checkAnswer(i); };
+    answersDiv.appendChild(btn);
+  });
+  container.appendChild(answersDiv);
+}
+
+function checkAnswer(i){
+  if(i===quizQuestions[currentQuestion].answer) score++;
+  currentQuestion++;
+  loadQuestion();
+}
+
+// Update course and quiz progress
+function updateCourseProgress(){
+  ['html','js','react','node'].forEach(c=>{
+    let val = localStorage.getItem(currentUser+'_'+c) || 0;
+    document.getElementById('progress-'+c).style.width=val+'%';
+  });
+  let quizVal = localStorage.getItem(currentUser+'_quiz') || 0;
+  document.getElementById('progress-quiz').style.width=quizVal+'%';
+}
+</script>
+
+</body>
+</html>
